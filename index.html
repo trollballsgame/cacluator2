@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced Scientific Calculator</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .calculator-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .display-section {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            padding: 30px;
+        }
+
+        .display {
+            font-family: 'Courier New', monospace;
+            font-size: 2.5rem;
+            text-align: right;
+            word-break: break-all;
+            margin-bottom: 10px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .operation-display {
+            font-size: 1rem;
+            text-align: right;
+            color: #a0a0a0;
+            min-height: 20px;
+        }
+
+        .controls {
+            padding: 20px 30px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .mode-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .mode-btn.active {
+            background: #007bff;
+            color: white;
+        }
+
+        .mode-btn:not(.active) {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .toggle-btn {
+            margin-left: auto;
+            padding: 10px 20px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-btn:hover {
+            background: #218838;
+        }
+
+        .calculator-section {
+            padding: 30px;
+        }
+
+        .basic-calc {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .advanced-section {
+            display: none;
+        }
+
+        .advanced-section.show {
+            display: block;
+        }
+
+        .function-group {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .function-group h3 {
+            margin: 0 0 20px 0;
+            color: #495057;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .function-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-number {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .btn-number:hover {
+            background: #dee2e6;
+        }
+
+        .btn-operator {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-operator:hover {
+            background: #0056b3;
+        }
+
+        .btn-clear {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-clear:hover {
+            background: #c82333;
+        }
+
+        .btn-equals {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-equals:hover {
+            background: #218838;
+        }
+
+        .btn-function {
+            background: #6f42c1;
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .btn-function:hover {
+            background: #5a32a3;
+        }
+
+        .btn-trig {
+            background: #6610f2;
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .btn-trig:hover {
+            background: #520dc2;
+        }
+
+        .btn-stat {
+            background: #198754;
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .btn-stat:hover {
+            background: #146c43;
+        }
+
+        .btn-mod {
+            background: #fd7e14;
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .btn-mod:hover {
+            background: #e8650e;
+        }
+
+        .btn-const {
+            background: #6c757d;
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .btn-const:hover {
+            background: #5c636a;
+        }
+
+        .btn-combo {
+            background: #e83e8c;
+            color: white;
+            font-size: 0.8rem;
+        }
+
+        .btn-combo:hover {
+            background: #d91a72;
+        }
+
+        .btn-round {
+            background: #20c997;
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .btn-round:hover {
+            background: #1aa085;
+        }
+
+        .instructions {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+
+        .instructions h3 {
+            color: #1565c0;
+            margin: 0 0 15px 0;
+        }
+
+        .instructions p {
+            margin: 8px 0;
+            color: #1976d2;
+            font-size: 0.95rem;
+        }
+
+        .col-span-2 {
+            grid-column: span 2;
+        }
+
+        @media (max-width: 768px) {
+            .function-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .basic-calc {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .btn {
+                font-size: 0.8rem;
+                padding: 12px;
+            }
+
+            .display {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-container">
+        <div class="display-section">
+            <div class="display" id="display">0</div>
+            <div class="operation-display" id="operation-display"></div>
+        </div>
+        
+        <div class="controls">
+            <button class="mode-btn active" id="deg-btn" onclick="setAngleMode('deg')">DEG</button>
+            <button class="mode-btn" id="rad-btn" onclick="setAngleMode('rad')">RAD</button>
+            <button class="toggle-btn" id="toggle-btn" onclick="toggleAdvanced()">Show Advanced</button>
+        </div>
+
+        <div class="calculator-section">
+            <!-- Basic Calculator -->
+            <div class="basic-calc">
+                <button class="btn btn-clear col-span-2" onclick="clear()">Clear</button>
+                <button class="btn btn-function" onclick="performUnaryOperation('negate')">+/-</button>
+                <button class="btn btn-operator" onclick="performOperation('/')">÷</button>
+
+                <button class="btn btn-number" onclick="inputNumber(7)">7</button>
+                <button class="btn btn-number" onclick="inputNumber(8)">8</button>
+                <button class="btn btn-number" onclick="inputNumber(9)">9</button>
+                <button class="btn btn-operator" onclick="performOperation('*')">×</button>
+
+                <button class="btn btn-number" onclick="inputNumber(4)">4</button>
+                <button class="btn btn-number" onclick="inputNumber(5)">5</button>
+                <button class="btn btn-number" onclick="inputNumber(6)">6</button>
+                <button class="btn btn-operator" onclick="performOperation('-')">-</button>
+
+                <button class="btn btn-number" onclick="inputNumber(1)">1</button>
+                <button class="btn btn-number" onclick="inputNumber(2)">2</button>
+                <button class="btn btn-number" onclick="inputNumber(3)">3</button>
+                <button class="btn btn-operator" onclick="performOperation('+')">+</button>
+
+                <button class="btn btn-number" onclick="inputNumber(0)">0</button>
+                <button class="btn btn-number" onclick="inputDecimal()">.</button>
+                <button class="btn btn-number" onclick="inputComma()">,</button>
+                <button class="btn btn-equals" onclick="calculate()">=</button>
+            </div>
+
+            <!-- Advanced Functions -->
+            <div class="advanced-section" id="advanced-section">
+                <!-- Basic Math Operations -->
+                <div class="function-group">
+                    <h3>Basic Operations</h3>
+                    <div class="function-grid">
+                        <button class="btn btn-function" onclick="performOperation('%')" title="Modulo">%</button>
+                        <button class="btn btn-function" onclick="performSpecialOperation('percentOf')" title="Percent of (a,b)">% of</button>
+                        <button class="btn btn-function" onclick="performOperation('^')" title="Power">x^y</button>
+                        <button class="btn btn-function" onclick="performUnaryOperation('sqrt')">√</button>
+                        <button class="btn btn-function" onclick="performUnaryOperation('square')">x²</button>
+                        <button class="btn btn-function" onclick="performUnaryOperation('cbrt')">∛</button>
+                        <button class="btn btn-function" onclick="performUnaryOperation('cube')">x³</button>
+                        <button class="btn btn-function" onclick="performSpecialOperation('nroot')" title="Nth root (n,x)">ⁿ√</button>
+                        <button class="btn btn-function" onclick="performUnaryOperation('exp')">e^x</button>
+                        <button class="btn btn-function" onclick="performUnaryOperation('ln')">ln</button>
+                        <button class="btn btn-function" onclick="performUnaryOperation('log2')">log₂</button>
+                        <button class="btn btn-function" onclick="performUnaryOperation('log10')">log₁₀</button>
+                        <button class="btn btn-function" onclick="performSpecialOperation('logN')" title="Log base N (base,number)">logₙ</button>
+                        <button class="btn btn-function" onclick="performUnaryOperation('sign')">sign</button>
+                        <button class="btn btn-function" onclick="performUnaryOperation('abs')">|x|</button>
+                    </div>
+                </div>
+
+                <!-- Trigonometric Functions -->
+                <div class="function-group">
+                    <h3>Trigonometric Functions</h3>
+                    <div class="function-grid">
+                        <button class="btn btn-trig" onclick="performUnaryOperation('sin')">sin</button>
+                        <button class="btn btn-trig" onclick="performUnaryOperation('cos')">cos</button>
+                        <button class="btn btn-trig" onclick="performUnaryOperation('tan')">tan</button>
+                        <button class="btn btn-trig" onclick="performUnaryOperation('sec')">sec</button>
+                        <button class="btn btn-trig" onclick="performUnaryOperation('csc')">csc</button>
+                        <button class="btn btn-trig" onclick="performUnaryOperation('cot')">cot</button>
+                        <button class="btn btn-trig" onclick="performUnaryOperation('asin')">asin</button>
+                        <button class="btn btn-trig" onclick="performUnaryOperation('acos')">acos</button>
+                        <button class="btn btn-trig" onclick="performUnaryOperation('atan')">atan</button>
+                        <button class="btn btn-trig" onclick="performUnaryOperation('sinh')">sinh</button>
+                        <button class="btn btn-trig" onclick="performUnaryOperation('cosh')">cosh</button>
+                        <button class="btn btn-trig" onclick="performUnaryOperation('tanh')">tanh</button>
+                        <button class="btn btn-trig" onclick="performUnaryOperation('asinh')">asinh</button>
+                        <button class="btn btn-trig" onclick="performUnaryOperation('acosh')">acosh</button>
+                        <button class="btn btn-trig" onclick="performUnaryOperation('atanh')">atanh</button>
+                    </div>
+                </div>
+
+                <!-- Statistical Functions -->
+                <div class="function-group">
+                    <h3>Statistical Functions</h3>
+                    <div class="function-grid">
+                        <button class="btn btn-stat" onclick="performSpecialOperation('mean')" title="Enter: a,b,c...">mean</button>
+                        <button class="btn btn-stat" onclick="performSpecialOperation('median')" title="Enter: a,b,c...">median</button>
+                        <button class="btn btn-stat" onclick="performSpecialOperation('mode')" title="Enter: a,b,c...">mode</button>
+                        <button class="btn btn-stat" onclick="performSpecialOperation('stddev')" title="Standard deviation">σ</button>
+                        <button class="btn btn-stat" onclick="performSpecialOperation('variance')" title="Variance">σ²</button>
+                        <button class="btn btn-stat" onclick="performSpecialOperation('range')" title="Range">range</button>
+                        <button class="btn btn-stat" onclick="performSpecialOperation('sigma')" title="Sum: a,b,c...">Σ</button>
+                        <button class="btn btn-stat" onclick="performSpecialOperation('pi')" title="Product: a,b,c...">Π</button>
+                    </div>
+                </div>
+
+                <!-- Combinatorics & Special Functions -->
+                <div class="function-group">
+                    <h3>Combinatorics & Special</h3>
+                    <div class="function-grid">
+                        <button class="btn btn-combo" onclick="performUnaryOperation('factorial')" title="Factorial">n!</button>
+                        <button class="btn btn-combo" onclick="performSpecialOperation('permutation')" title="nPr (n,r)">nPr</button>
+                        <button class="btn btn-combo" onclick="performSpecialOperation('combination')" title="nCr (n,r)">nCr</button>
+                        <button class="btn btn-combo" onclick="performSpecialOperation('fibonacci')" title="nth Fibonacci">Fib</button>
+                        <button class="btn btn-combo" onclick="performUnaryOperation('gamma')" title="Gamma function">Γ(x)</button>
+                        <button class="btn btn-combo" onclick="performSpecialOperation('isPrime')" title="Check if prime">Prime?</button>
+                    </div>
+                </div>
+
+                <!-- Rounding & Floor/Ceiling -->
+                <div class="function-group">
+                    <h3>Rounding & Floor Functions</h3>
+                    <div class="function-grid">
+                        <button class="btn btn-round" onclick="performUnaryOperation('floor')" title="Floor function">⌊x⌋</button>
+                        <button class="btn btn-round" onclick="performUnaryOperation('ceil')" title="Ceiling function">⌈x⌉</button>
+                        <button class="btn btn-round" onclick="performUnaryOperation('round')" title="Round to nearest">round</button>
+                        <button class="btn btn-round" onclick="performUnaryOperation('trunc')" title="Truncate">trunc</button>
+                        <button class="btn btn-round" onclick="performSpecialOperation('roundTo')" title="Round to n decimals (x,n)">round n</button>
+                    </div>
+                </div>
+
+                <!-- Modular Operations -->
+                <div class="function-group">
+                    <h3>Modular & Number Theory</h3>
+                    <div class="function-grid">
+                        <button class="btn btn-mod" onclick="performSpecialOperation('gcf')" title="GCD of a,b">GCF</button>
+                        <button class="btn btn-mod" onclick="performSpecialOperation('lcm')" title="LCM of a,b">LCM</button>
+                    </div>
+                </div>
+
+                <!-- Mathematical Constants -->
+                <div class="function-group">
+                    <h3>Mathematical Constants</h3>
+                    <div class="function-grid">
+                        <button class="btn btn-const" onclick="performSpecialOperation('pi_const')" title="π ≈ 3.14159">π</button>
+                        <button class="btn btn-const" onclick="performSpecialOperation('euler')" title="e ≈ 2.71828">e</button>
+                        <button class="btn btn-const" onclick="performSpecialOperation('phi')" title="Golden ratio ≈ 1.618">φ</button>
+                        <button class="btn btn-const" onclick="performSpecialOperation('tau')" title="τ = 2π ≈ 6.283">τ</button>
+                        <button class="btn btn-const" onclick="performSpecialOperation('silver_ratio')" title="Silver ratio ≈ 2.414">δₛ</button>
+                        <button class="btn btn-const" onclick="performSpecialOperation('pythagoras')" title="pythagoras constant ≈ 1.414">√2</button>
+                        <button class="btn btn-const" onclick="performSpecialOperation('theodorus')" title="Theodorus constant ≈ 1.732">√3</button>
+                        <button class="btn btn-const" onclick="performSpecialOperation('euler_constant')" title="Euler-Mascheroni ≈ 0.577">γ</button>
+                        <button class="btn btn-const" onclick="performSpecialOperation('omega')" title="Omega constant ≈ 0.567">Ω</button>
+                    </div>
+                </div>
+
+                <!-- Instructions -->
+                <div class="instructions">
+                    <h3>Instructions</h3>
+                    <p><strong>Basic:</strong> Use +, -, ×, ÷ for arithmetic. Use ^ for powers (e.g., 2^3 = 8)</p>
+                    <p><strong>Multi-parameter functions:</strong> Enter comma-separated values</p>
+                    <p><strong>% of:</strong> Enter "percentage,total" (e.g., "15,200" for 15% of 200)</p>
+                    <p><strong>Statistics:</strong> Enter comma-separated values (e.g., "1,2,3,4,5")</p>
+                    <p><strong>Combinatorics:</strong> nPr and nCr expect "n,r" format</p>
+                    <p><strong>GCF/LCM:</strong> Enter two integers separated by comma (e.g., "12,18")</p>
+                    <p><strong>N-th root:</strong> Enter "n,number" (e.g., "3,27" for cube root of 27)</p>
+                    <p><strong>Round n:</strong> Enter "number,decimals" (e.g., "3.14159,2" for 3.14)</p>
+                    <p><strong>Angle mode:</strong> Switch between degrees and radians for trig functions</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let display = '0';
+        let previousValue = null;
+        let operation = null;
+        let waitingForNewValue = false;
+        let angleMode = 'deg';
+
+        const displayElement = document.getElementById('display');
+        const operationDisplayElement = document.getElementById('operation-display');
+
+        function updateDisplay() {
+            displayElement.textContent = display;
+            operationDisplayElement.textContent = operation && previousValue !== null ? `${previousValue} ${operation}` : '';
+        }
+
+        function inputNumber(num) {
+            if (waitingForNewValue) {
+                display = String(num);
+                waitingForNewValue = false;
+            } else {
+                display = display === '0' ? String(num) : display + num;
+            }
+            updateDisplay();
+        }
+
+        function inputDecimal() {
+            if (waitingForNewValue) {
+                display = '0.';
+                waitingForNewValue = false;
+            } else if (display.indexOf('.') === -1) {
+                display = display + '.';
+            }
+            updateDisplay();
+        }
+
+        function inputComma() {
+            if (waitingForNewValue) {
+                display = '0,';
+                waitingForNewValue = false;
+            } else {
+                display = display + ',';
+            }
+            updateDisplay();
+        }
+
+        function clear() {
+            display = '0';
+            previousValue = null;
+            operation = null;
+            waitingForNewValue = false;
+            displayElement.textContent = display;
+            operationDisplayElement.textContent = '';
+        }
+
+        function setAngleMode(mode) {
+            angleMode = mode;
+            document.getElementById('deg-btn').classList.toggle('active', mode === 'deg');
+            document.getElementById('rad-btn').classList.toggle('active', mode === 'rad');
+        }
+
+        function toggleAdvanced() {
+            const section = document.getElementById('advanced-section');
+            const btn = document.getElementById('toggle-btn');
+            const isShowing = section.classList.contains('show');
+            
+            if (isShowing) {
+                section.classList.remove('show');
+                btn.textContent = 'Show Advanced';
+            } else {
+                section.classList.add('show');
+                btn.textContent = 'Hide Advanced';
+            }
+        }
+
+        function performOperation(nextOperation) {
+            const inputValue = parseFloat(display);
+
+            if (previousValue === null) {
+                previousValue = inputValue;
+            } else if (operation) {
+                const currentValue = previousValue || 0;
+                let result;
+
+                try {
+                    switch (operation) {
+                        case '+':
+                            result = currentValue + inputValue;
+                            break;
+                        case '-':
+                            result = currentValue - inputValue;
+                            break;
+                        case '*':
+                            result = currentValue * inputValue;
+                            break;
+                        case '/':
+                            if (inputValue === 0) {
+                                throw new Error('Division by zero');
+                            }
+                            result = currentValue / inputValue;
+                            break;
+                        case '%':
+                            result = currentValue % inputValue;
+                            break;
+                        case '^':
+                            result = Math.pow(currentValue, inputValue);
+                            break;
+                        default:
+                            return;
+                    }
+
+                    display = String(result);
+                    previousValue = result;
+                } catch (error) {
+                    display = 'Error';
+                    previousValue = null;
+                }
+            }
+
+            waitingForNewValue = true;
+            operation = nextOperation;
+            updateDisplay();
+        }
+
+        function calculate() {
+            performOperation(null);
+            operation = null;
+            previousValue = null;
+            waitingForNewValue = true;
+        }
+
+        function factorial(n) {
+            if (n < 0 || !Number.isInteger(n)) return NaN;
+            if (n === 0 || n === 1) return 1;
+            let result = 1;
+            for (let i = 2; i <= n; i++) {
+                result *= i;
+            }
+            return result;
+        }
+
+        function gamma(x) {
+            // Lanczos approximation
+            const g = 7;
+            const C = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+
+            if (x < 0.5) return Math.PI / (Math.sin(Math.PI * x) * gamma(1 - x));
+            
+            x -= 1;
+            let a = C[0];
+            for (let i = 1; i < C.length; i++) {
+                a += C[i] / (x + i);
+            }
+            
+            const t = x + g + 0.5;
+            return Math.sqrt(2 * Math.PI) * Math.pow(t, x + 0.5) * Math.exp(-t) * a;
+        }
+
+        function isPrime(n) {
+            if (n < 2) return false;
+            if (n === 2) return true;
+            if (n % 2 === 0) return false;
+            for (let i = 3; i * i <= n; i += 2) {
+                if (n % i === 0) return false;
+            }
+            return true;
+        }
+
+        function fibonacci(n) {
+            if (n < 0) return NaN;
+            if (n === 0) return 0;
+            if (n === 1) return 1;
+            let a = 0, b = 1;
+            for (let i = 2; i <= n; i++) {
+                [a, b] = [b, a + b];
+            }
+            return b;
+        }
+
+        function performUnaryOperation(func) {
+            try {
+                const inputValue = parseFloat(display);
+                let result;
+
+                switch (func) {
+                    case 'sqrt':
+                        result = Math.sqrt(inputValue);
+                        break;
+                    case 'square':
+                        result = inputValue * inputValue;
+                        break;
+                    case 'cbrt':
+                        result = Math.cbrt(inputValue);
+                        break;
+                    case 'cube':
+                        result = inputValue * inputValue * inputValue;
+                        break;
+                    case 'abs':
+                        result = Math.abs(inputValue);
+                        break;
+                    case 'floor':
+                        result = Math.floor(inputValue);
+                        break;
+                    case 'ceil':
+                        result = Math.ceil(inputValue);
+                        break;
+                    case 'round':
+                        result = Math.round(inputValue);
+                        break;
+                    case 'trunc':
+                        result = Math.trunc(inputValue);
+                        break;
+                    case 'factorial':
+                        result = factorial(inputValue);
+                        break;
+                    case 'gamma':
+                        result = gamma(inputValue);
+                        break;
+                    case 'sin':
+                        result = angleMode === 'deg' ? Math.sin(inputValue * Math.PI / 180) : Math.sin(inputValue);
+                        break;
+                    case 'cos':
+                        result = angleMode === 'deg' ? Math.cos(inputValue * Math.PI / 180) : Math.cos(inputValue);
+                        break;
+                    case 'tan':
+                        result = angleMode === 'deg' ? Math.tan(inputValue * Math.PI / 180) : Math.tan(inputValue);
+                        break;
+                    case 'asin':
+                        result = angleMode === 'deg' ? Math.asin(inputValue) * 180 / Math.PI : Math.asin(inputValue);
+                        break;
+                    case 'acos':
+                        result = angleMode === 'deg' ? Math.acos(inputValue) * 180 / Math.PI : Math.acos(inputValue);
+                        break;
+                    case 'atan':
+                        result = angleMode === 'deg' ? Math.atan(inputValue) * 180 / Math.PI : Math.atan(inputValue);
+                        break;
+                    case 'asinh':
+                        result = Math.asinh(inputValue);
+                        break;
+                    case 'acosh':
+                        result = Math.acosh(inputValue);
+                        break;
+                    case 'atanh':
+                        result = Math.atanh(inputValue);
+                        break;
+                    case 'sec':
+                        const cosVal = angleMode === 'deg' ? Math.cos(inputValue * Math.PI / 180) : Math.cos(inputValue);
+                        result = 1 / cosVal;
+                        break;
+                    case 'csc':
+                        const sinVal = angleMode === 'deg' ? Math.sin(inputValue * Math.PI / 180) : Math.sin(inputValue);
+                        result = 1 / sinVal;
+                        break;
+                    case 'cot':
+                        const tanVal = angleMode === 'deg' ? Math.tan(inputValue * Math.PI / 180) : Math.tan(inputValue);
+                        result = 1 / tanVal;
+                        break;
+                    case 'sinh':
+                        result = Math.sinh(inputValue);
+                        break;
+                    case 'cosh':
+                        result = Math.cosh(inputValue);
+                        break;
+                    case 'tanh':
+                        result = Math.tanh(inputValue);
+                        break;
+                    case 'sign':
+                        result = Math.sign(inputValue);
+                        break;
+                    case 'exp':
+                        result = Math.exp(inputValue);
+                        break;
+                    case 'ln':
+                        result = Math.log(inputValue);
+                        break;
+                    case 'log2':
+                        result = Math.log2(inputValue);
+                        break;
+                    case 'log10':
+                        result = Math.log10(inputValue);
+                        break;
+                    case 'negate':
+                        result = inputValue > 0 ? -inputValue : Math.abs(inputValue);  
+                        break;
+                    default:
+                        return;
+                }
+
+                if (isNaN(result) || !isFinite(result)) {
+                    display = 'Error';
+                } else {
+                    display = String(result);
+                }
+                waitingForNewValue = true;
+                updateDisplay();
+            } catch (error) {
+                display = 'Error';
+                waitingForNewValue = true;
+                updateDisplay();
+            }
+        }
+
+        function performSpecialOperation(func) {
+            try {
+                switch (func) {
+                    case 'percentOf':
+                        const values = display.split(',').map(v => parseFloat(v.trim()));
+                        if (values.length === 2 && values.every(v => !isNaN(v))) {
+                            const result = (values[0] / 100) * values[1];
+                            display = String(result);
+                        } else {
+                            display = 'Enter: percentage,total';
+                        }
+                        break;
+                    case 'roundTo':
+                        const roundValues = display.split(',').map(v => parseFloat(v.trim()));
+                        if (roundValues.length === 2 && roundValues.every(v => !isNaN(v))) {
+                            const result = Math.round(roundValues[0] * Math.pow(10, roundValues[1])) / Math.pow(10, roundValues[1]);
+                            display = String(result);
+                        } else {
+                            display = 'Enter: number,decimals';
+                        }
+                        break;
+                    case 'permutation':
+                        const permValues = display.split(',').map(v => parseInt(v.trim()));
+                        if (permValues.length === 2 && permValues.every(v => !isNaN(v)) && permValues[0] >= permValues[1] && permValues[1] >= 0) {
+                            const result = factorial(permValues[0]) / factorial(permValues[0] - permValues[1]);
+                            display = String(result);
+                        } else {
+                            display = 'Enter: n,r (n≥r≥0)';
+                        }
+                        break;
+                    case 'combination':
+                        const combValues = display.split(',').map(v => parseInt(v.trim()));
+                        if (combValues.length === 2 && combValues.every(v => !isNaN(v)) && combValues[0] >= combValues[1] && combValues[1] >= 0) {
+                            const result = factorial(combValues[0]) / (factorial(combValues[1]) * factorial(combValues[0] - combValues[1]));
+                            display = String(result);
+                        } else {
+                            display = 'Enter: n,r (n≥r≥0)';
+                        }
+                        break;
+                    case 'fibonacci':
+                        const fibValue = parseInt(display);
+                        if (!isNaN(fibValue) && fibValue >= 0) {
+                            const result = fibonacci(fibValue);
+                            display = String(result);
+                        } else {
+                            display = 'Enter: non-negative integer';
+                        }
+                        break;
+                    case 'isPrime':
+                        const primeValue = parseInt(display);
+                        if (!isNaN(primeValue)) {
+                            const result = isPrime(primeValue);
+                            display = result ? 'Prime' : 'Not Prime';
+                        } else {
+                            display = 'Enter: integer';
+                        }
+                        break;
+                    case 'mean':
+                        const meanValues = display.split(',').map(v => parseFloat(v.trim()));
+                        if (meanValues.length > 0 && meanValues.every(v => !isNaN(v))) {
+                            const mean = meanValues.reduce((sum, val) => sum + val, 0) / meanValues.length;
+                            display = String(mean);
+                        } else {
+                            display = 'Enter: num1,num2,num3...';
+                        }
+                        break;
+                    case 'median':
+                        const medianValues = display.split(',').map(v => parseFloat(v.trim())).filter(v => !isNaN(v));
+                        if (medianValues.length > 0) {
+                            medianValues.sort((a, b) => a - b);
+                            const mid = Math.floor(medianValues.length / 2);
+                            const median = medianValues.length % 2 === 0 
+                                ? (medianValues[mid - 1] + medianValues[mid]) / 2 
+                                : medianValues[mid];
+                            display = String(median);
+                        } else {
+                            display = 'Enter: num1,num2,num3...';
+                        }
+                        break;
+                    case 'mode':
+                        const modeValues = display.split(',').map(v => parseFloat(v.trim())).filter(v => !isNaN(v));
+                        if (modeValues.length > 0) {
+                            const frequency = {};
+                            modeValues.forEach(val => {
+                                frequency[val] = (frequency[val] || 0) + 1;
+                            });
+                            const maxFreq = Math.max(...Object.values(frequency));
+                            const modes = Object.keys(frequency).filter(key => frequency[key] === maxFreq);
+                            display = modes.length === modeValues.length ? 'No mode' : modes.join(',');
+                        } else {
+                            display = 'Enter: num1,num2,num3...';
+                        }
+                        break;
+                    case 'stddev':
+                        const stddevValues = display.split(',').map(v => parseFloat(v.trim())).filter(v => !isNaN(v));
+                        if (stddevValues.length > 0) {
+                            const mean = stddevValues.reduce((sum, val) => sum + val, 0) / stddevValues.length;
+                            const variance = stddevValues.reduce((sum, val) => sum + Math.pow(val - mean, 2), 0) / stddevValues.length;
+                            const stddev = Math.sqrt(variance);
+                            display = String(stddev);
+                        } else {
+                            display = 'Enter: num1,num2,num3...';
+                        }
+                        break;
+                    case 'variance':
+                        const varValues = display.split(',').map(v => parseFloat(v.trim())).filter(v => !isNaN(v));
+                        if (varValues.length > 0) {
+                            const mean = varValues.reduce((sum, val) => sum + val, 0) / varValues.length;
+                            const variance = varValues.reduce((sum, val) => sum + Math.pow(val - mean, 2), 0) / varValues.length;
+                            display = String(variance);
+                        } else {
+                            display = 'Enter: num1,num2,num3...';
+                        }
+                        break;
+                    case 'range':
+                        const rangeValues = display.split(',').map(v => parseFloat(v.trim())).filter(v => !isNaN(v));
+                        if (rangeValues.length > 0) {
+                            const max = Math.max(...rangeValues);
+                            const min = Math.min(...rangeValues);
+                            display = String(max - min);
+                        } else {
+                            display = 'Enter: num1,num2,num3...';
+                        }
+                        break;
+                    case 'gcf':
+                        const gcfValues = display.split(',').map(v => parseInt(v.trim()));
+                        if (gcfValues.length === 2 && gcfValues.every(v => !isNaN(v))) {
+                            const gcd = (a, b) => b === 0 ? a : gcd(b, a % b);
+                            const result = gcd(Math.abs(gcfValues[0]), Math.abs(gcfValues[1]));
+                            display = String(result);
+                        } else {
+                            display = 'Enter: num1,num2';
+                        }
+                        break;
+                    case 'lcm':
+                        const lcmValues = display.split(',').map(v => parseInt(v.trim()));
+                        if (lcmValues.length === 2 && lcmValues.every(v => !isNaN(v))) {
+                            const gcd = (a, b) => b === 0 ? a : gcd(b, a % b);
+                            const lcm = (a, b) => Math.abs(a * b) / gcd(a, b);
+                            const result = lcm(lcmValues[0], lcmValues[1]);
+                            display = String(result);
+                        } else {
+                            display = 'Enter: num1,num2';
+                        }
+                        break;
+                    case 'nroot':
+                        const nrootValues = display.split(',').map(v => parseFloat(v.trim()));
+                        if (nrootValues.length === 2 && nrootValues.every(v => !isNaN(v))) {
+                            const result = Math.pow(nrootValues[1], 1 / nrootValues[0]);
+                            display = String(result);
+                        } else {
+                            display = 'Enter: n,number';
+                        }
+                        break;
+                    case 'logN':
+                        const logValues = display.split(',').map(v => parseFloat(v.trim()));
+                        if (logValues.length === 2 && logValues.every(v => !isNaN(v)) && logValues[0] > 0 && logValues[0] !== 1) {
+                            const result = Math.log(logValues[1]) / Math.log(logValues[0]);
+                            display = String(result);
+                        } else {
+                            display = 'Enter: base,number';
+                        }
+                        break;
+                    case 'sigma':
+                        const sigmaValues = display.split(',').map(v => parseFloat(v.trim())).filter(v => !isNaN(v));
+                        if (sigmaValues.length > 0) {
+                            const sum = sigmaValues.reduce((acc, val) => acc + val, 0);
+                            display = String(sum);
+                        } else {
+                            display = 'Enter: num1,num2,num3...';
+                        }
+                        break;
+                    case 'pi':
+                        const piValues = display.split(',').map(v => parseFloat(v.trim())).filter(v => !isNaN(v));
+                        if (piValues.length > 0) {
+                            const product = piValues.reduce((acc, val) => acc * val, 1);
+                            display = String(product);
+                        } else {
+                            display = 'Enter: num1,num2,num3...';
+                        }
+                        break;
+                    case 'pi_const':
+                        display = String(Math.PI);
+                        break;
+                    case 'euler':
+                        display = String(Math.E);
+                        break;
+                    case 'phi':
+                        display = String((1 + Math.sqrt(5)) / 2);
+                        break;
+                    case 'tau':
+                        display = String(2 * Math.PI);
+                        break;
+                    case 'silver_ratio':
+                        display = String(1 + Math.sqrt(2));
+                        break;
+                    case 'pythagoras':
+                        display = String(Math.sqrt(2));
+                        break;
+                    case 'theodorus':
+                        display = String(Math.sqrt(3));
+                        break;
+                    case 'euler_constant':
+                        display = String(0.5772156649015329);
+                        break;
+                    case 'omega':
+                        display = String(0.5671432904097838);
+                        break;
+                    default:
+                        return;
+                }
+                waitingForNewValue = true;
+                updateDisplay();
+            } catch (error) {
+                display = 'Error';
+                waitingForNewValue = true;
+                updateDisplay();
+            }
+        }
+
+        // Initialize display
+        updateDisplay();
+    </script>
+</body>
+</html>
